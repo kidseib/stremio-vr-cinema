@@ -1,0 +1,34 @@
+name: Backend and contracts
+on:
+  push:
+    branches: [development]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run db:local
+      - name: Local Worker and D1
+        run: |
+          npm run dev -- --show-interactive-dev-session=false &
+          worker=$!
+          trap 'kill "$worker" 2>/dev/null || true' EXIT
+          curl --silent --fail --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8787/ > /dev/null
+          npm run test:http

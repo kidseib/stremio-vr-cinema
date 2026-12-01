@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "cacheSeconds": 900,
+  "items": [
+    {"title": "Sintel", "description": "Sam's saved fantasy short.", "mediaId": "sintel"},
+    {"title": "Sam's metadata-only entry", "description": "No authorized source is in the cinema catalog.", "mediaId": null}
+  ]
+}

@@ -1,0 +1,28 @@
+# Validation procedure
+
+Record the world build ID, Unity/Worlds versions, client platform/version and per-step outcomes. Use only mock accounts and do not capture ticket URLs.
+
+## Backend and scene generation
+
+1. Run the backend commands in the [README](../README.md). The SQLite suite covers expiry, revocation, origin validation, rate limiting, no-store responses and failure behavior. With Wrangler running, run `npm run test:http` to exercise real local HTTP and emulated D1.
+2. Install the pinned Unity dependencies and generate the scene as in the README. Check Unity and UdonSharp consoles for errors. Verify the original player's `ControlsUI` is inactive and the two baked references use only the URLs in `contracts/v1/media.json`. If the prefab reports a missing UdonSharp proxy, let the import/upgrade finish and reopen the project before rebuilding.
+3. Enter Play Mode with ClientSim enabled. Confirm input, first/next/previous selection, Clear library and the offline catalog. Try a local ticket first. If ClientSim cannot load loopback, repeat with the HTTPS Worker. Check that malformed-origin input is rejected before download and that expired, replayed and revoked tickets show import failure. Try clearing while a request is pending. Its callback must never restore the cleared library.
+4. Verify the Direct MP4 path in ClientSim with the Unity backend. Record HTTP and decoding observations separately. ClientSim provides UI tests and does not prove network synchronization.
+
+## Two real VRChat clients
+
+Use a private or Invite-only test instance, two VRChat accounts, and the same Windows build. Use the mock pairing Worker over HTTPS. Enable **Allow Untrusted URLs** on each client if required by the pairing and media domains. For public deployments later, add any required video domain to the world's video allowlist and verify the public-instance policy. [External URLs](https://creators.vrchat.com/worlds/udon/external-urls/).
+
+1. Generate a ticket for Alex in one browser session and Sam in another. Do not click or preview the links. Paste each into its own client's private panel and select **Import**. Check that the fields clear and that A sees Big Buck Bunny while B sees Sintel, with no shared screen activity.
+2. Move A to the metadata-only entry, then back. Confirm B's library, selection and page do not change. A must be unable to play the metadata-only entry. Repeat with B.
+3. Select **Play for Everyone** on A. Neither client should need a second paste. Confirm both display Big Buck Bunny, then compare their playback positions using a common scene cue or sanitized captures. Target within two seconds after the player settles.
+4. Wait at least five seconds, then start Sintel from B. Confirm playback transfers to B's selected title, both screens switch, and A still sees only Alex's library. Have the current owner leave during playback and confirm the remaining client can start a new item.
+5. During a fresh playback, join from an empty third client, or have one client leave and rejoin promptly. Confirm the joiner sees the active trailer near the host's timestamp and sees no imported library. Use the longer clip and join early.
+6. Clear one library while shared playback is active. Verify only that local library clears. Check local expiry after 15 minutes and replay failure for a used link. Stop the test Worker or block its hostname briefly, then verify **Offline demo** still starts a public trailer.
+7. Inspect sanitized SDK/client messages and the sync debug overlay when available. The local library behavior must send no network state. The player may synchronize only public playback URL/state. Record any visibility of bearer URLs in the client log as a blocker for real accounts.
+
+## Quest and redirects
+
+Publish a matching Android build of the same private world. Repeat pairing, one-paste playback, timing, ownership and late join with a Quest headset and a desktop client. If video fails, record whether the SDK reports rate limit, trust rejection, network access, or decoder failure. Repeat the playback matrix with AVPro in a separate test copy if needed.
+
+For a redirect comparison, make a separate test scene using the SDK sample player. Compare the direct trailer, a stable public HTTPS 302 to that same trailer, and a redirect to a blocked test host. Record which environments follow the redirect, which URL trust rule triggers and whether range reads reach the trailer. The cinema's import endpoint must never participate in this test or redirect to media.

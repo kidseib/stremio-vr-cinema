@@ -1,0 +1,14 @@
+[
+  {
+    "id": "bbb",
+    "url": "https://media.w3.org/2010/05/bunny/trailer.mp4",
+    "credit": "Big Buck Bunny — © 2008 Blender Foundation (www.bigbuckbunny.org), CC BY 3.0",
+    "title": "Big Buck Bunny trailer"
+  },
+  {
+    "id": "sintel",
+    "url": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+    "credit": "Sintel — © Blender Foundation (www.sintel.org), CC BY 3.0",
+    "title": "Sintel trailer"
+  }
+]

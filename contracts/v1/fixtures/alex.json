@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "cacheSeconds": 900,
+  "items": [
+    {"title": "Big Buck Bunny", "description": "Alex's saved animated short.", "mediaId": "bbb"},
+    {"title": "Alex's metadata-only entry", "description": "No authorized source is in the cinema catalog.", "mediaId": null}
+  ]
+}

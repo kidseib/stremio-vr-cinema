@@ -1,0 +1,17 @@
+{
+  "name": "stremio-vr-cinema-backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "dev": "wrangler dev --ip 127.0.0.1 --port 8787 --log-level error",
+    "db:local": "wrangler d1 migrations apply cinema --local",
+    "test:http": "node scripts/smoke-http.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}
