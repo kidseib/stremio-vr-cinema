@@ -17,3 +17,5 @@ Keep the media manifest and Unity editor allowlist aligned. Media IDs resolve to
 ## Public media redirect experiment
 
 GET and HEAD to the exact `redirectPath` in the static media manifest return HTTP 302 with the listed public HTTPS URL. Each path is versioned and bound to a single media asset. Preserve published IDs and paths when adding media. Unknown paths and query strings are rejected. This route reads no account state and serves no media bytes.
+
+The optional local Stremio rehearsal uses manifest `stremioId` values only for exact movie matches to these trailers. The field is public catalog metadata and never part of an imported library payload.

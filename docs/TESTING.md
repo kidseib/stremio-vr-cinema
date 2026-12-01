@@ -9,6 +9,13 @@ Record the world build ID, Unity/Worlds versions, client platform/version and pe
 3. Enter Play Mode with ClientSim enabled. Confirm input, first/next/previous selection, Clear library and the offline catalog. Try a local ticket first. If ClientSim cannot load loopback, repeat with the HTTPS Worker. Check that malformed-origin input is rejected before download and that expired, replayed and revoked tickets show import failure. Try clearing while a request is pending. Its callback must never restore the cleared library.
 4. Verify the Direct MP4 path in ClientSim with the Unity backend. Record HTTP and decoding observations separately. ClientSim provides UI tests and does not prove network synchronization.
 
+## Authorized local Stremio rehearsal
+
+1. In `backend/`, run `npm run stremio:check -- --probe`. This checks the official anonymous link and pending response. On Node.js 24 behind an approved proxy, `NODE_USE_ENV_PROXY=1` enables the inherited proxy settings.
+2. In a private interactive terminal, run `npm run stremio:check -- --connect`. Approve the short-lived link on Stremio with a consented test account. Save Big Buck Bunny or Sintel to its library beforehand if you want to exercise the curated trailer match. Record only entry counts, matched trailer counts, and whether logout was confirmed.
+3. For a local Unity import, generate the direct-mode scene with pairing origin `http://127.0.0.1:8787`, stop the mock Worker so that port is free, then run `npm run stremio:check -- --connect --client-sim`. Paste the resulting one-use localhost link into the ClientSim panel after approval and logout. Confirm the projected titles load locally, only the curated trailer IDs are playable, and the link cannot be redeemed again. If ClientSim rejects from loopback, record that outcome and use mock fixtures for native transport testing.
+4. Inspect diagnostics with mock data first. Leave the test account on the local machine, and keep all device links, import tickets, account data and screenshots of private UI out of logs, issue reports and published worlds.
+
 ## Two real VRChat clients
 
 Use a private or Invite-only test instance, two VRChat accounts, and the same Windows build. Use the mock pairing Worker over HTTPS. Enable **Allow Untrusted URLs** on each client if required by the pairing and media domains. For public deployments later, add any required video domain to the world's video allowlist and verify the public-instance policy. [External URLs](https://creators.vrchat.com/worlds/udon/external-urls/).

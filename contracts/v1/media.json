@@ -4,13 +4,15 @@
     "url": "https://media.w3.org/2010/05/bunny/trailer.mp4",
     "credit": "Big Buck Bunny — © 2008 Blender Foundation (www.bigbuckbunny.org), CC BY 3.0",
     "title": "Big Buck Bunny trailer",
-    "redirectPath": "/v1/media/bbb/1"
+    "redirectPath": "/v1/media/bbb/1",
+    "stremioId": "tt1254207"
   },
   {
     "id": "sintel",
     "url": "https://media.w3.org/2010/05/sintel/trailer.mp4",
     "credit": "Sintel — © Blender Foundation (www.sintel.org), CC BY 3.0",
     "title": "Sintel trailer",
-    "redirectPath": "/v1/media/sintel/1"
+    "redirectPath": "/v1/media/sintel/1",
+    "stremioId": "tt1727587"
   }
 ]
