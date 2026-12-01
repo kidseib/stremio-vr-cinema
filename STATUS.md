@@ -12,6 +12,7 @@
 | Actual Wrangler local HTTP/D1 | Smoke test passed for two library imports, racing redemption, and revocation |
 | Worker bundle | Wrangler deployment dry-run passed |
 | Video transport | Both MP4s returned HTTP 206 and decoded as H.264/AAC in ffprobe |
+| Redirect transport | Local HTTP 302 followed by curl and ffprobe to the public MP4. VRChat redirect handling is pending |
 | Unity installer | Copied assets and reproduced the baked media input manifest in a scratch project |
 | Unity, UdonSharp compile, generated scene | Pending. Unity unavailable in the current environment |
 | ClientSim | Pending |
