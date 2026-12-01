@@ -1,5 +1,5 @@
 using System;
-using System.IO;
+using System.Text.RegularExpressions;
 using UdonSharp.Video;
 using UdonSharpEditor;
 using UnityEditor;
@@ -20,6 +20,7 @@ namespace StremioVRCinema.Editor
         private const string ManifestPath = "Assets/StremioVRCinema/Editor/Media.json";
         private static readonly Color Panel = new Color(0.09f, 0.11f, 0.16f);
         private static readonly Color ButtonFill = new Color(0.23f, 0.31f, 0.47f);
+        private bool _useMediaRedirects;
         private string _origin = "http://127.0.0.1:8787";
 
         [Serializable]
@@ -29,6 +30,7 @@ namespace StremioVRCinema.Editor
             public string url;
             public string title;
             public string credit;
+            public string redirectPath;
         }
 
         [Serializable]
@@ -47,6 +49,7 @@ namespace StremioVRCinema.Editor
         {
             EditorGUILayout.HelpBox("Enter the pairing service origin. The builder creates a new scene with a local library panel and a shared player.", MessageType.Info);
             _origin = EditorGUILayout.TextField("Pairing origin", _origin);
+            _useMediaRedirects = EditorGUILayout.ToggleLeft("Use public media redirects (experiment)", _useMediaRedirects);
             if (!GUILayout.Button("Create scene")) return;
 
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPath);
@@ -65,9 +68,16 @@ namespace StremioVRCinema.Editor
                 return;
             }
 
+            if (_useMediaRedirects && uri.Scheme != Uri.UriSchemeHttps)
+            {
+                ShowNotification(new GUIContent("Use an HTTPS Worker origin for redirect builds."));
+                return;
+            }
+
             MediaList media = JsonUtility.FromJson<MediaList>(manifest.text);
             if (media?.entries == null || media.entries.Length < 1 || media.entries.Length > 32 ||
-                Array.Exists(media.entries, entry => entry == null || string.IsNullOrEmpty(entry.id) ||
+                Array.Exists(media.entries, entry => entry == null || !Regex.IsMatch(entry.id ?? "", "^[a-z0-9-]+$") ||
+                    !Regex.IsMatch(entry.redirectPath ?? "", "^/v1/media/" + entry.id + "/[1-9][0-9]*$") ||
                     string.IsNullOrEmpty(entry.title) || string.IsNullOrEmpty(entry.credit) ||
                     !Uri.TryCreate(entry.url, UriKind.Absolute, out Uri source) ||
                     source.Scheme != Uri.UriSchemeHttps || source.UserInfo.Length != 0 ||
@@ -85,11 +95,11 @@ namespace StremioVRCinema.Editor
             }
 
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            Build(uri.GetLeftPart(UriPartial.Authority), prefab, media.entries);
+            Build(uri.GetLeftPart(UriPartial.Authority), prefab, media.entries, _useMediaRedirects);
             Close();
         }
 
-        private static void Build(string origin, GameObject prefab, MediaEntry[] media)
+        private static void Build(string origin, GameObject prefab, MediaEntry[] media, bool useMediaRedirects)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var world = new GameObject("Cinema World");
@@ -122,7 +132,7 @@ namespace StremioVRCinema.Editor
             library.player = player;
             library.mediaIds = Array.ConvertAll(media, entry => entry.id);
             library.mediaTitles = Array.ConvertAll(media, entry => entry.title);
-            library.mediaUrls = Array.ConvertAll(media, entry => new VRCUrl(entry.url));
+            library.mediaUrls = Array.ConvertAll(media, entry => new VRCUrl(useMediaRedirects ? origin + entry.redirectPath : entry.url));
 
             AddLabel(Place(panel, "Heading", 22, 14, 655, 39), "Private library", 28);
             AddLabel(Place(panel, "Pairing page", 22, 58, 655, 34), "Pair in your browser at " + origin, 18);
@@ -148,7 +158,8 @@ namespace StremioVRCinema.Editor
 
             UdonSharpEditorUtility.CopyProxyToUdon(library);
             EditorUtility.SetDirty(backend);
-            string scenePath = AssetDatabase.GenerateUniqueAssetPath("Assets/StremioVRCinema/TestCinema.unity");
+            string sceneName = useMediaRedirects ? "TestCinemaRedirect" : "TestCinema";
+            string scenePath = AssetDatabase.GenerateUniqueAssetPath("Assets/StremioVRCinema/" + sceneName + ".unity");
             EditorSceneManager.SaveScene(scene, scenePath);
             Debug.Log("Saved test cinema at " + scenePath);
         }

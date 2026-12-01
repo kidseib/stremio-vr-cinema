@@ -4,12 +4,13 @@
 
 - Working local Worker and D1 mock pairing. Alex and Sam issue separate five-minute, one-use tickets. Versioned mock library payload, revocation, cleanup, rate limits, and generic storage-failure handling are implemented.
 - Native UdonSharp library panel and Unity scene builder implemented in source. The panel imports a library into local memory, browses entries, clears or expires them and passes only a baked public VRCUrl to USharpVideo after explicit selection.
+- Scene builds can optionally bake versioned, public HTTPS redirect URLs for the same two titles. Production-style direct playback is the default.
 - Two Creative Commons trailers and an offline public catalog are included by reference. Video is fetched directly from the source host. GitHub Actions configuration covers backend checks.
 
 | Check | Result |
 | --- | --- |
-| Backend and contracts | Six automated tests passed against SQLite with the production migration and SQL |
-| Actual Wrangler local HTTP/D1 | Smoke test passed for two library imports, racing redemption, and revocation |
+| Backend and contracts | Seven automated tests passed against SQLite with the production migration and SQL |
+| Actual Wrangler local HTTP/D1 | Smoke test passed for two library imports, racing redemption, revocation, and public redirect routing |
 | Worker bundle | Wrangler deployment dry-run passed |
 | Video transport | Both MP4s returned HTTP 206 and decoded as H.264/AAC in ffprobe |
 | Redirect transport | Local HTTP 302 followed by curl and ffprobe to the public MP4. VRChat redirect handling is pending |

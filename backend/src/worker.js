@@ -1,8 +1,10 @@
 import alex from '../../contracts/v1/fixtures/alex.json' with { type: 'json' };
 import sam from '../../contracts/v1/fixtures/sam.json' with { type: 'json' };
+import media from '../../contracts/v1/media.json' with { type: 'json' };
 import { pairingPage, pairingScript } from './pairing.js';
 
 const libraries = new Map([['alex', alex], ['sam', sam]]);
+const publicRedirects = new Map(media.map(entry => [entry.redirectPath, entry.url]));
 const ticketPattern = /^[0-9a-f]{64}$/;
 const libraryRoute = /^\/v1\/library\/([0-9a-f]{64})$/;
 const lifetime = 300;
@@ -85,6 +87,10 @@ async function route(request, env) {
   const url = new URL(request.url);
   const now = Math.floor(Date.now() / 1000);
   if (url.origin !== env.PUBLIC_ORIGIN || url.search) return json({ error: 'not_found' }, 404);
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    const target = publicRedirects.get(url.pathname);
+    if (target) return respond(null, 302, 'text/plain; charset=utf-8', { Location: target });
+  }
   if (request.method === 'GET') {
     if (url.pathname === '/') return respond(pairingPage, 200, 'text/html; charset=utf-8');
     if (url.pathname === '/pair.js') return respond(pairingScript, 200, 'text/javascript; charset=utf-8');

@@ -1,8 +1,7 @@
 # Handoff
 
-- Worktree `/workspace/stremio-vr-cinema`, branch `development`, origin `https://github.com/kidseib/stremio-vr-cinema.git`. Last verified implementation commit `7cfa9a38abbab22b0b0a0a6c6a3690c00a682e14`. It contains the tested backend and the uncompiled Unity source. Run `git status --short` before starting.
-- Worktree was clean after the implementation commit. The push dry-run returned repository not found. No incomplete edits remain.
-- Current task is the native two-client feasibility test. Backend and contracts pass locally. No live Worker, Unity build, VRChat run or Quest run exists yet.
-- Reproduce with Node.js 24 from `backend/` using `npm ci`, `npm test`, `npm run db:local`, then `npm run dev` and `npm run test:http` from a second shell. If Wrangler cannot write its default config directory in Cloud, set `XDG_CONFIG_HOME` to a writable workspace directory.
-- Next action is to create the pinned VCC project, import USharpVideo v1.0.1, install the cinema scripts and generate the scene. Compile UdonSharp, test the local offline demo, and run the two-client HTTPS mock procedure in docs/TESTING.md. Record any URL, decoder or synchronization failure as observed.
-- Recover publishing by creating or granting access to the requested GitHub repo, then push `development`. Apply the Free-only setup in docs/DEPLOYMENT.md once an authorized account is available.
+- Branch `development` tracks `origin/development` on `kidseib/stremio-vr-cinema`, where it is the default. Verified the initial published checkout at `e745c7fa581d4ce598774dc93b2733eabd352a77`.
+- This checkpoint adds public redirect routing and an optional HTTPS scene build. Seven backend tests, local Wrangler/D1 HTTP smoke, a Worker bundle dry run, and the Unity asset installer passed. Pending native work is documented in docs/TESTING.md.
+- Next implementation action is the separate opt-in local Stremio device-link rehearsal. The official anonymous create/read probe returned a pending response before approval. Keep the resulting key in process memory, read only a bounded library sample, and revoke the device session on exit. Keep the hosted mock Worker and VRChat clients free of real accounts during this checkpoint.
+- To reproduce, use Node.js 24 and run `npm ci`, `npm test`, `npm run db:local` and `npm run dev` in `backend/`. In a separate shell run `npm run test:http`. In Cloud, set `XDG_CONFIG_HOME` to a writable directory if needed.
+- Still pending are a Free HTTPS Worker, a consented Stremio test account, Unity/UdonSharp compilation, ClientSim, real VRChat synchronization, and Quest.

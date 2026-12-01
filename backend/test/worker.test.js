@@ -158,3 +158,26 @@ test('library contract exposes only catalog IDs and points to unique credential-
     }
   }
 });
+
+test('public redirects are stable, storage-independent, and reject arbitrary targets', async t => {
+  const { get, post, env } = makeService(t);
+  env.DB = { prepare() { assert.fail('Public redirects must never access the database'); } };
+
+  const cases = [
+    ['/v1/media/bbb/1', 'https://media.w3.org/2010/05/bunny/trailer.mp4'],
+    ['/v1/media/sintel/1', 'https://media.w3.org/2010/05/sintel/trailer.mp4'],
+  ];
+  for (const [path, target] of cases) {
+    for (const method of ['GET', 'HEAD']) {
+      const reply = await get(path, method);
+      assert.equal(reply.status, 302);
+      assert.equal(reply.headers.get('Location'), target);
+      assert.match(reply.headers.get('Cache-Control'), /no-store/);
+      assert.equal(await reply.text(), '');
+    }
+  }
+  for (const path of ['/v1/media/bbb/2', '/v1/media/bbb/1?url=https://example.net', '/v1/media/unknown/1']) {
+    assert.equal((await get(path)).status, 404);
+  }
+  assert.equal((await post('/v1/media/bbb/1', { url: 'https://example.net' })).status, 404);
+});

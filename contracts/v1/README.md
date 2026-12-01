@@ -13,3 +13,7 @@ POST requests require same-origin JSON. 429 means issue rate exceeded and includ
 Use at most 32 entries. Each contains a title (1–120 chars), description (0–300 chars), and public `mediaId` from [media.json](media.json) or null. Unknown media IDs are unavailable for playback. `cacheSeconds` is an integer in [1, 900] and applies only to local memory after receipt. There are no URLs, tokens, user IDs, or display names in the library payload.
 
 Keep the media manifest and Unity editor allowlist aligned. Media IDs resolve to immutable public direct URLs baked at world build. The only account-derived value revealed at playback is the intentionally chosen public video itself.
+
+## Public media redirect experiment
+
+GET and HEAD to the exact `redirectPath` in the static media manifest return HTTP 302 with the listed public HTTPS URL. Each path is versioned and bound to a single media asset. Preserve published IDs and paths when adding media. Unknown paths and query strings are rejected. This route reads no account state and serves no media bytes.
